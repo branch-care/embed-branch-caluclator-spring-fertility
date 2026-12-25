@@ -1,15 +1,21 @@
-name: gitleaks
+name: Secret Scan
 
 on:
-  pull_request:
   push:
-  workflow_dispatch:
+  pull_request:
 
 jobs:
-  scan:
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: branch-care/shared-workflows/.github/workflows/gitleaks.yml@main
-    secrets:
-      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_VERSION: latest
